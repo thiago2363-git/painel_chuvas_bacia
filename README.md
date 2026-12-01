@@ -1,1 +1,2 @@
 # painel_chuvas_bacia
+# projeto para filtar dados de tempo e clima aplicados no setor de energia, com o intuito de prever o tempo e calcular o preço da energia com base nos reservatórios das hidroeletricas
