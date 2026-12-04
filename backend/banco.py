@@ -10,7 +10,7 @@ def criar_tabela_chuva() -> bool:
         with sqlite3.connect(CAMINHO_BANCO) as db:
             cur = db.cursor()
             cur.execute(
-                "CREATE TABLE IF NOT EXISTS chuva (id_bacia TEXT, data TEXT, qtd_chuva REAL, PRIMARY KEY (id_bacia, data))"
+                "CREATE TABLE IF NOT EXISTS chuva (id_bacia TEXT NOT NULL, data TEXT NOT NULL, qtd_chuva REAL, PRIMARY KEY (id_bacia, data))"
             )
             return True
     except sqlite3.Error as erro:
@@ -25,6 +25,15 @@ def salvar_chuva(id_bacia, pares):
     with sqlite3.connect(CAMINHO_BANCO) as db:
         cur = db.cursor()
         cur.executemany(
-            "INSERT OR IGNORE INTO chuva (id_bacia, data, qtd_chuva) VALUES (?,?,?)",
+            "INSERT INTO chuva (id_bacia, data, qtd_chuva) VALUES (?,?,?) ON CONFLICT (id_bacia, data) DO UPDATE SET qtd_chuva = excluded.qtd_chuva",
             trios,
         )
+
+
+def ultima_data_salva(id_bacia):
+    with sqlite3.connect(CAMINHO_BANCO) as db:
+        cur = db.cursor()
+        cur.execute("SELECT MAX(data) FROM chuva WHERE id_bacia = ?", (id_bacia,))
+
+    resultado = cur.fetchone()
+    return resultado[0]

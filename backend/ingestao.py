@@ -1,5 +1,6 @@
 import requests
 import banco
+from datetime import date, timedelta
 
 BACIAS = [
     {
@@ -61,11 +62,31 @@ def buscar_chuva(latitude: float, longitude: float, data_inicio: str, data_final
     return list(zip(datas, chuva))
 
 
+def calcular_data_inicio(ultima_data):
+    if ultima_data is None:
+        inicio = "1991-01-01"
+        return inicio
+    else:
+        data_numero = date.fromisoformat(ultima_data)
+        semana_passada = data_numero - timedelta(days=7)
+        inicio = semana_passada.isoformat()
+        return inicio
+
+
 def main():
     banco.criar_tabela_chuva()
+
+    ontem = date.today() - timedelta(days=1)
+    fim = ontem.isoformat()
+
     for bacia in BACIAS:
+        ultima = banco.ultima_data_salva(bacia["id"])
+        inicio = calcular_data_inicio(ultima)
         dados = buscar_chuva(
-            bacia["latitude"], bacia["longitude"], "2026-01-01", "2026-01-31"
+            bacia["latitude"],
+            bacia["longitude"],
+            inicio,
+            fim,
         )
         banco.salvar_chuva(bacia["id"], dados)
 
