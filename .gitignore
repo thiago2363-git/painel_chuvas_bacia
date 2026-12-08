@@ -225,3 +225,6 @@ __marimo__/
 
 # Banco SQLite do projeto
 *.db
+
+# Rascunho
+rascunho.py
