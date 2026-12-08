@@ -37,3 +37,33 @@ def ultima_data_salva(id_bacia):
 
     resultado = cur.fetchone()
     return resultado[0]
+
+
+def somar_chuva_mes(id_bacia, ano_mes):
+    with sqlite3.connect(CAMINHO_BANCO) as db:
+        cur = db.cursor()
+        cur.execute(
+            "SELECT SUM(qtd_chuva) FROM chuva WHERE id_bacia = ? AND strftime('%Y-%m', data) = ?",
+            (id_bacia, ano_mes),
+        )
+
+    resultado = cur.fetchone()
+    return resultado[0]
+
+
+def totais_do_mes_por_ano(id_bacia, mes, ano_inicio, ano_fim):
+    with sqlite3.connect(CAMINHO_BANCO) as db:
+        cur = db.cursor()
+        cur.execute(
+            """
+            SELECT strftime('%Y-%m', data) AS ano_mes, SUM(qtd_chuva)
+            FROM chuva
+            WHERE id_bacia = ? AND strftime('%m', data) = ? AND strftime('%Y', data) BETWEEN ? AND ?
+            GROUP BY ano_mes
+            ORDER BY ano_mes
+            """,
+            (id_bacia, mes, ano_inicio, ano_fim),
+        )
+
+    resultado = cur.fetchall()
+    return resultado
