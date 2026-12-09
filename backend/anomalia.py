@@ -1,0 +1,36 @@
+import banco
+
+ANO_INICIO_CLIMATOLOGIA = "1991"
+ANO_FIM_CLIMATOLOGIA = "2020"
+
+
+def calcular_anomalia(total_mes, climatologia):
+    anomalia = total_mes - climatologia
+    percentual = (total_mes / climatologia) * 100
+
+    return {
+        "total_mm": round(total_mes, 1),
+        "climatologia_mm": round(climatologia, 1),
+        "anomalia_mm": round(anomalia, 1),
+        "percentual_mlt": round(percentual, 1),
+    }
+
+
+def calcular_anomalia_mensal(id_bacia, ano_mes):
+    total_dos_meses = 0
+    cont = 0
+
+    total_mes = banco.somar_chuva_mes(id_bacia, ano_mes)
+
+    for ano_mes_passados, qtd_chuva in banco.totais_do_mes_por_ano(
+        id_bacia, ano_mes[5:], ANO_INICIO_CLIMATOLOGIA, ANO_FIM_CLIMATOLOGIA
+    ):
+        total_dos_meses += qtd_chuva
+        cont += 1
+    climatologia = total_dos_meses / cont
+    return {
+        "bacia": id_bacia,
+        "mes": ano_mes,
+        **calcular_anomalia(total_mes, climatologia),
+    }
+
