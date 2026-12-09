@@ -6,13 +6,18 @@ ANO_FIM_CLIMATOLOGIA = "2020"
 
 def calcular_anomalia(total_mes, climatologia):
     anomalia = total_mes - climatologia
-    percentual = (total_mes / climatologia) * 100
+
+    if climatologia == 0:
+        percentual = None
+    else:
+        percentual = (total_mes / climatologia) * 100
+        percentual = round(percentual, 1)
 
     return {
         "total_mm": round(total_mes, 1),
         "climatologia_mm": round(climatologia, 1),
         "anomalia_mm": round(anomalia, 1),
-        "percentual_mlt": round(percentual, 1),
+        "percentual_mlt": percentual,
     }
 
 
@@ -33,4 +38,3 @@ def calcular_anomalia_mensal(id_bacia, ano_mes):
         "mes": ano_mes,
         **calcular_anomalia(total_mes, climatologia),
     }
-
