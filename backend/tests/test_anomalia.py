@@ -1,0 +1,9 @@
+from anomalia import calcular_anomalia
+
+def test_calcular_anomalia():
+    resultado = calcular_anomalia(150,100)
+
+    assert resultado["total_mm"] == 150
+    assert resultado["climatologia_mm"] == 100
+    assert resultado["anomalia_mm"] == 50
+    assert resultado["percentual_mlt"] == 150
