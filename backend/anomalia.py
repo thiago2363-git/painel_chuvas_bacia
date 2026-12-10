@@ -1,3 +1,4 @@
+import calendar
 import banco
 
 ANO_INICIO_CLIMATOLOGIA = "1991"
@@ -21,28 +22,34 @@ def calcular_anomalia(total_mes, climatologia):
         "climatologia_mm": round(climatologia, 1),
         "anomalia_mm": round(anomalia, 1),
         "percentual_mlt": percentual,
-        }
+    }
 
 
 def calcular_anomalia_mensal(id_bacia, ano_mes):
     total_dos_meses = 0
-    cont = 0
-
+    cont_ano = 0
+    cont_dias = banco.contar_dias_chuva(id_bacia, ano_mes)
+    dias_mes = calendar.monthrange(int(ano_mes[:4]), int(ano_mes[5:]))[1]
     total_mes = banco.somar_chuva_mes(id_bacia, ano_mes)
 
     for ano_mes_passados, qtd_chuva in banco.totais_do_mes_por_ano(
         id_bacia, ano_mes[5:], ANO_INICIO_CLIMATOLOGIA, ANO_FIM_CLIMATOLOGIA
     ):
         total_dos_meses += qtd_chuva
-        cont += 1
+        cont_ano += 1
 
-    if cont == 0:
-        raise ValueError(f"bacia {id_bacia} sem historico de ({ANO_INICIO_CLIMATOLOGIA}-{ANO_FIM_CLIMATOLOGIA})")
+    if cont_ano == 0:
+        raise ValueError(
+            f"bacia {id_bacia} sem historico de ({ANO_INICIO_CLIMATOLOGIA}-{ANO_FIM_CLIMATOLOGIA})"
+        )
 
-    climatologia = total_dos_meses / cont
-  
+    climatologia = total_dos_meses / cont_ano
+
     return {
         "bacia": id_bacia,
         "mes": ano_mes,
         **calcular_anomalia(total_mes, climatologia),
+        "dias_com_dados": cont_dias,
+        "dias_no_mes": dias_mes,
+        "completo": cont_dias == dias_mes,
     }

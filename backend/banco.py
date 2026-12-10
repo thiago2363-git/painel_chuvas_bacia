@@ -67,3 +67,15 @@ def totais_do_mes_por_ano(id_bacia, mes, ano_inicio, ano_fim):
 
     resultado = cur.fetchall()
     return resultado
+
+
+def contar_dias_chuva(id_bacia, ano_mes):
+    with sqlite3.connect(CAMINHO_BANCO) as db:
+        cur = db.cursor()
+        cur.execute(
+            "SELECT COUNT(qtd_chuva) FROM chuva WHERE id_bacia = ? AND strftime('%Y-%m', data) = ?",
+            (id_bacia, ano_mes),
+        )
+
+        dias_contados = cur.fetchone()
+        return dias_contados[0]
