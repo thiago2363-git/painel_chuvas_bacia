@@ -1,3 +1,4 @@
+import pytest
 from anomalia import calcular_anomalia
 
 
@@ -17,3 +18,8 @@ def test_climatologia_zero():
     assert resultado["climatologia_mm"] == 0
     assert resultado["anomalia_mm"] == 10
     assert resultado["percentual_mlt"] is None
+
+
+def test_mes_sem_dados():
+    with pytest.raises(ValueError):
+        calcular_anomalia(None, 10)

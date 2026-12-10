@@ -5,6 +5,9 @@ ANO_FIM_CLIMATOLOGIA = "2020"
 
 
 def calcular_anomalia(total_mes, climatologia):
+    if total_mes is None:
+        raise ValueError("mes sem dados")
+
     anomalia = total_mes - climatologia
 
     if climatologia == 0:
@@ -18,7 +21,7 @@ def calcular_anomalia(total_mes, climatologia):
         "climatologia_mm": round(climatologia, 1),
         "anomalia_mm": round(anomalia, 1),
         "percentual_mlt": percentual,
-    }
+        }
 
 
 def calcular_anomalia_mensal(id_bacia, ano_mes):
@@ -32,7 +35,12 @@ def calcular_anomalia_mensal(id_bacia, ano_mes):
     ):
         total_dos_meses += qtd_chuva
         cont += 1
+
+    if cont == 0:
+        raise ValueError(f"bacia {id_bacia} sem historico de ({ANO_INICIO_CLIMATOLOGIA}-{ANO_FIM_CLIMATOLOGIA})")
+
     climatologia = total_dos_meses / cont
+  
     return {
         "bacia": id_bacia,
         "mes": ano_mes,
