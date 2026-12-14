@@ -79,3 +79,13 @@ def contar_dias_chuva(id_bacia, ano_mes):
 
         dias_contados = cur.fetchone()
         return dias_contados[0]
+
+
+def buscar_periodo(id_bacia, data_inicio, data_fim):
+    with sqlite3.connect(CAMINHO_BANCO) as db:
+        cur = db.cursor()
+        cur.execute(
+            "SELECT data, qtd_chuva FROM chuva WHERE id_bacia = ? AND data BETWEEN ? AND ? ORDER BY data", (id_bacia, data_inicio, data_fim),
+        )
+
+        return cur.fetchall()
