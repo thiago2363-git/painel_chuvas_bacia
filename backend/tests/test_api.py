@@ -1,8 +1,8 @@
-from fastapi import HTTPException
-import pytest
+from fastapi.testclient import TestClient
+from api import app
 
-from api import mostrar_chuva
+cliente = TestClient(app)
 
 def test_mostrar_chuva():
-    with pytest.raises(HTTPException):
-        mostrar_chuva("xingu", "2026-01-01","2026-01-10")
+    resposta = cliente.get("/bacias/xingu/chuva?inicio=2026-01-01&fim=2026-01-10")
+    assert resposta.status_code == 404
