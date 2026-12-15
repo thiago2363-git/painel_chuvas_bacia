@@ -1,9 +1,19 @@
 import banco
+import anomalia
 from bacias import BACIAS
 from fastapi import FastAPI, HTTPException
-from datetime import date
+from datetime import date, datetime
 
 app = FastAPI()
+
+
+def verificar_bacia_existente(id_bacia):
+    ids_bacias = []
+    for bacia in BACIAS:
+        ids_bacias.append(bacia["id"])
+
+    if id_bacia not in ids_bacias:
+        raise HTTPException(status_code=404, detail=f"bacia {id_bacia} não existe")
 
 
 @app.get("/bacias")
@@ -14,12 +24,7 @@ def listar_bacias():
 @app.get("/bacias/{id_bacia}/chuva")
 def mostrar_chuva(id_bacia: str, inicio: date, fim: date):
 
-    ids_bacias = []
-    for bacia in BACIAS:
-        ids_bacias.append(bacia["id"])
-
-    if id_bacia not in ids_bacias:
-        raise HTTPException(status_code=404, detail=f"bacia {id_bacia} não existe")
+    verificar_bacia_existente(id_bacia)
 
     if inicio > fim:
         raise HTTPException(
@@ -36,3 +41,19 @@ def mostrar_chuva(id_bacia: str, inicio: date, fim: date):
         periodo.append({"data": data, "chuva_mm": qtd_chuva})
 
     return periodo
+
+
+@app.get("/bacias/{id_bacia}/anomalia")
+def mostrar_anomalia_mensal(id_bacia, mes):
+
+    verificar_bacia_existente(id_bacia)
+
+    try:
+        datetime.strptime(mes, "%Y-%m")
+    except ValueError:
+        raise HTTPException(status_code=422, detail="data com o formato errado")
+
+    try:
+        return anomalia.calcular_anomalia_mensal(id_bacia, mes)
+    except ValueError as erro:
+        raise HTTPException(status_code=404, detail=str(erro))
