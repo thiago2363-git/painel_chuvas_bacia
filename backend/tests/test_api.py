@@ -3,6 +3,7 @@ from api import app
 
 cliente = TestClient(app)
 
+
 def test_chuva_bacia_inexistente_da_404():
     resposta = cliente.get("/bacias/xingu/chuva?inicio=2026-01-01&fim=2026-01-10")
     assert resposta.status_code == 404
@@ -10,4 +11,9 @@ def test_chuva_bacia_inexistente_da_404():
 
 def test_chuva_data_invalida_da_422():
     resposta = cliente.get("/bacias/grande/chuva?inicio=01/01/2026&fim=10/01/2026")
+    assert resposta.status_code == 422
+
+
+def test_chuva_data_invertida_da_422():
+    resposta = cliente.get("/bacias/grande/chuva?inicio=2026-01-10&fim=2026-01-01")
     assert resposta.status_code == 422

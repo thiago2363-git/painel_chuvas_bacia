@@ -21,6 +21,12 @@ def mostrar_chuva(id_bacia: str, inicio: date, fim: date):
     if id_bacia not in ids_bacias:
         raise HTTPException(status_code=404, detail=f"bacia {id_bacia} não existe")
 
+    if inicio > fim:
+        raise HTTPException(
+            status_code=422,
+            detail="a data de inicio não pode ser maior que a data de fim",
+        )
+
     inicio_formatado = inicio.isoformat()
     fim_formatado = fim.isoformat()
 
