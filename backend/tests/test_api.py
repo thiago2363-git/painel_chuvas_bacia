@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from api import app
+import banco
 
 cliente = TestClient(app)
 
@@ -29,6 +30,15 @@ def test_anomalia_data_invalida_da_422():
     assert resposta.status_code == 422
 
 
-def test_anomalia_mes_sem_dados_da_404():
+def test_anomalia_mes_sem_dados_da_404(tmp_path,monkeypatch):
+    caminho_teste = tmp_path / "teste_banco.db"
+    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+
+    banco.criar_tabela_chuva()
+
+    dia = [("2000-10-10", 10.0)]
+    
+    banco.salvar_chuva("grande", dia)
+
     resposta = cliente.get("/bacias/grande/anomalia?mes=1985-10")
     assert resposta.status_code == 404
