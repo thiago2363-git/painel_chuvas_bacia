@@ -29,7 +29,7 @@ def buscar_chuva(latitude: float, longitude: float, data_inicio: str, data_final
         "timezone": "America/Sao_Paulo",
     }
 
-    resposta_api = requests.get(url, params=parametros_api, timeout=10)
+    resposta_api = requests.get(url, params=parametros_api, timeout=30)
     resposta_api.raise_for_status()
     resposta = resposta_api.json()
 
