@@ -39,6 +39,22 @@ A primeira execução baixa o histórico completo e pode levar alguns segundos.
 Nas seguintes, baixa só os dias novos e atualiza os últimos 8 dias (os dias mais recentes são provisórios e podem ser corrigidos), conforme o site da Open-Meteo atualiza.
 Os erros, sucessos e o período de cada bacia ficam registrados em `backend/ingestao_log.log`.
 
+### Rodar API
+
+Liga um servidor local que responde, em JSON, as bacias, data e quantidade de chuva e a anomalia da bacia, mostrando para quem consulta a API.
+
+A partir da pasta backend:
+
+```powershell
+uvicorn api:app --reload
+```
+
+* Endereço do navegador para visualizar e testar rotas:
+
+http://127.0.0.1:8000/docs
+
+* O terminal fica ocupado enquanto a API está ligada, para encerrar apertar ctrl + c
+
 ### Testes
 
 Os testes não precisam de internet.
@@ -55,16 +71,30 @@ python -m pytest
 - A conta é feita, mas o percentual_mlt retorna None.
 - Decidi retornar None porque não dá para dividir por 0, e retornar 0 seria errado pois o usuário poderia interpretar "esse mês choveu 0% do normal", o percentual não deve ter valor quando não há como calcular.
 
-### Mês sem dados
-- Quando é solicitado um mês sem nenhum dia salvo no banco de dados (antes de 1991 ou no futuro).
-- Dispara um erro informando para quem chamou a função.
-- Decidi retornar uma mensagem de erro porque não há como calcular o restante dos dados sem o dado principal. Se retornasse 0 o calculo seria basicamente os dados da climatologia, o que resultaria em 0% no percentual_mlt indicando seca total para um mês.
-
 ### Mês incompleto
 - Para o mês atual e meses em que estejam faltando dias no banco de dados.
 - Devolve o cálculo normal mais a quantidade de dias (do mês) em que o banco recebeu os dados (`dias_com_dados`), quantos dias tem (ou terão) esse mês (`dias_no_mes`) e também devolve um bool se o mês está completo (`completo`).
 - Decidi adicionar esses três dados para informar a quem chamou a situação do mês. Se no mês atual que ainda não fechou eu trato ele como um mês completo os dados que vão aparecer serão enganosos até o mês fechar.
 
+### Mês sem dados
+- Quando é solicitado um mês sem nenhum dia salvo no banco de dados (antes de 1991 ou no futuro).
+- Dispara um erro informando a API e a API responde com o erro 404.
+- Decidi retornar uma mensagem de erro porque não há como calcular o restante dos dados sem o dado principal. Se retornasse 0 o calculo seria basicamente os dados da climatologia, o que resultaria em 0% no percentual_mlt indicando seca total para um mês. Retorna o erro 404 e não o 422 porque o pedido está certo, só não existe o dado.
+
+### Bacia inexistente
+- Quando é solicitado uma bacia que não está cadastrada na lista bacias em backend/bacias.py.
+- Dispara um erro 404 informando para quem chamou junto com uma mensagem.
+- A lista retornaria vazia e não o erro 404, coloquei o erro para informar quem chamou que existe algo de errado.
+
+### Data em formato errado
+- Quando é solicitado uma informação e passado uma data com formato inválido.
+- Dispara um erro 422 e uma mensagem informando quem chamou.
+- O banco compara as datas como texto, se alguém digitasse 2026-10-1 a 2026-10-5 sem o zero, devolvia 22 dias errados sem aviso nenhum. O formato certo é AAAA-MM-DD quando é para chuva e AAAA-MM para anomalia.
+
+### Período invertido
+- Quando é solicitado uma informação e passado a data invertida (inicio: 2026-12-10 / fim: 2026-12-01).
+- Dispara um erro 422 e uma mensagem informando quem chamou.
+- Retorna um erro ao invés de corrigir automaticamente pois estaria mascarando um bug no painel.
+
 ## Possíveis Melhorias
 - Para o mês atual (ou incompleto), calcular a média referente ao total de dias com dados no banco com a climatologia do mesmo prazo de dias do mês atual (ex.: 1 a 7 de dezembro de 2026 contra a média de 1 a 7 de dezembro de 1991 a 2020).
-
