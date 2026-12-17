@@ -37,3 +37,23 @@ def test_main_salva_bacias(tmp_path, monkeypatch):
     ingestao.main()
     for bacia in bacias.BACIAS:
         assert banco.contar_dias_chuva(bacia["id"], "2026-12") == 3
+
+
+def get_falso_com_falha(url, params=None, timeout=30):
+    if params["latitude"] == bacias.BACIAS[0]["latitude"]:
+        raise Exception("Falha simulada")
+    return RespostaFalsa()
+
+
+def test_main_bacia_com_falha(tmp_path, monkeypatch):
+    caminho_teste = tmp_path / "teste_banco.db"
+    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+    monkeypatch.setattr(ingestao.requests, "get", get_falso_com_falha)
+
+    ingestao.main()
+
+    for bacia in bacias.BACIAS:
+        if bacia["id"]  == "grande":
+            assert banco.contar_dias_chuva(bacia["id"], "2026-12") == 0
+        else:
+            assert banco.contar_dias_chuva(bacia["id"], "2026-12") == 3
