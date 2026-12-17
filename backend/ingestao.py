@@ -5,7 +5,6 @@ import bacias
 from datetime import date, timedelta
 from pathlib import Path
 
-
 PASTA_BACKEND = Path(__file__).parent
 CAMINHO_INGESTAO_LOG = PASTA_BACKEND / "ingestao_log.log"
 
@@ -16,7 +15,7 @@ logging.basicConfig(
 )
 
 
-def buscar_chuva(latitude: float, longitude: float, data_inicio: str, data_final: str):
+def buscar_chuva(latitude, longitude, data_inicio, data_final):
 
     url = "https://archive-api.open-meteo.com/v1/archive"
 
@@ -66,7 +65,9 @@ def main():
                 fim,
             )
             banco.salvar_chuva(bacia["id"], dados)
-            logging.info("sucesso ao buscar bacia %s: %s a %s", bacia["id"], inicio, fim)
+            logging.info(
+                "sucesso ao buscar bacia %s: %s a %s", bacia["id"], inicio, fim
+            )
 
         except Exception as erro:
             logging.error("falha na bacia %s - erro: %s", bacia["id"], erro)
