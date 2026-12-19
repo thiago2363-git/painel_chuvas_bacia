@@ -25,3 +25,16 @@ def test_salvar_none_nao_apaga_valor(monkeypatch, tmp_path):
 
     resultado = banco.somar_chuva_mes("grande", "2026-01")
     assert resultado == 35.0
+
+
+def test_salvar_numero_novo_atualiza_valor(monkeypatch, tmp_path):
+    caminho_teste = tmp_path / "teste_banco.db"
+    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+
+    banco.criar_tabela_chuva()
+    banco.salvar_chuva("grande", DIAS)
+    dia_atualizado = [("2026-01-01", 12)]
+    banco.salvar_chuva("grande", dia_atualizado)
+
+    resultado = banco.somar_chuva_mes("grande", "2026-01")
+    assert resultado == 37.0
