@@ -49,6 +49,11 @@ def mostrar_anomalia_mensal(id_bacia, mes):
     verificar_bacia_existente(id_bacia)
 
     try:
+        if len(mes) != 7:
+            raise HTTPException(
+                status_code=422,
+                detail="data com o formato errado",
+            )
         datetime.strptime(mes, "%Y-%m")
     except ValueError:
         raise HTTPException(status_code=422, detail="data com o formato errado")

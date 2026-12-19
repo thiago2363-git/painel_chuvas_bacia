@@ -42,3 +42,8 @@ def test_anomalia_mes_sem_dados_da_404(tmp_path,monkeypatch):
 
     resposta = cliente.get("/bacias/grande/anomalia?mes=1985-10")
     assert resposta.status_code == 404
+
+
+def test_anomalia_mes_sem_zero_da_422():
+    resposta = cliente.get("/bacias/grande/anomalia?mes=2016-1")
+    assert resposta.status_code == 422
