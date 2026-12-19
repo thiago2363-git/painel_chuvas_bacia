@@ -25,7 +25,9 @@ def salvar_chuva(id_bacia, pares):
     with sqlite3.connect(CAMINHO_BANCO) as db:
         cur = db.cursor()
         cur.executemany(
-            "INSERT INTO chuva (id_bacia, data, qtd_chuva) VALUES (?,?,?) ON CONFLICT (id_bacia, data) DO UPDATE SET qtd_chuva = excluded.qtd_chuva",
+            "INSERT INTO chuva (id_bacia, data, qtd_chuva) VALUES (?,?,?) "
+            "ON CONFLICT (id_bacia, data) DO UPDATE SET qtd_chuva = excluded.qtd_chuva "
+            "WHERE excluded.qtd_chuva IS NOT NULL",
             trios,
         )
 
