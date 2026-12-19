@@ -34,8 +34,7 @@ def ultima_data_salva(id_bacia):
     with sqlite3.connect(CAMINHO_BANCO) as db:
         cur = db.cursor()
         cur.execute("SELECT MAX(data) FROM chuva WHERE id_bacia = ?", (id_bacia,))
-
-    resultado = cur.fetchone()
+        resultado = cur.fetchone()
     return resultado[0]
 
 
@@ -46,8 +45,7 @@ def somar_chuva_mes(id_bacia, ano_mes):
             "SELECT SUM(qtd_chuva) FROM chuva WHERE id_bacia = ? AND strftime('%Y-%m', data) = ?",
             (id_bacia, ano_mes),
         )
-
-    resultado = cur.fetchone()
+        resultado = cur.fetchone()
     return resultado[0]
 
 
@@ -65,7 +63,7 @@ def totais_do_mes_por_ano(id_bacia, mes, ano_inicio, ano_fim):
             (id_bacia, mes, ano_inicio, ano_fim),
         )
 
-    resultado = cur.fetchall()
+        resultado = cur.fetchall()
     return resultado
 
 
@@ -85,7 +83,8 @@ def buscar_periodo(id_bacia, data_inicio, data_fim):
     with sqlite3.connect(CAMINHO_BANCO) as db:
         cur = db.cursor()
         cur.execute(
-            "SELECT data, qtd_chuva FROM chuva WHERE id_bacia = ? AND data BETWEEN ? AND ? ORDER BY data", (id_bacia, data_inicio, data_fim),
+            "SELECT data, qtd_chuva FROM chuva WHERE id_bacia = ? AND data BETWEEN ? AND ? ORDER BY data",
+            (id_bacia, data_inicio, data_fim),
         )
 
         return cur.fetchall()
