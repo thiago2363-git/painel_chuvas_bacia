@@ -47,3 +47,20 @@ def test_anomalia_mes_sem_dados_da_404(tmp_path,monkeypatch):
 def test_anomalia_mes_sem_zero_da_422():
     resposta = cliente.get("/bacias/grande/anomalia?mes=2016-1")
     assert resposta.status_code == 422
+
+
+def test_chuva_sem_tabela_da_503(tmp_path,monkeypatch):
+    caminho_teste = tmp_path / "teste_banco.db"
+    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+
+    resposta = cliente.get("/bacias/grande/chuva?inicio=2026-01-01&fim=2026-01-10")
+    assert resposta.status_code == 503
+
+
+def test_anomalia_sem_tabela_da_503(tmp_path,monkeypatch):
+    caminho_teste = tmp_path / "teste_banco.db"
+    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+    
+    resposta = cliente.get("/bacias/grande/anomalia?mes=2016-10")
+    assert resposta.status_code == 503
+    

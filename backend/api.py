@@ -1,5 +1,6 @@
 import banco
 import anomalia
+import sqlite3
 from bacias import BACIAS
 from fastapi import FastAPI, HTTPException
 from datetime import date, datetime
@@ -35,7 +36,13 @@ def mostrar_chuva(id_bacia: str, inicio: date, fim: date):
     inicio_formatado = inicio.isoformat()
     fim_formatado = fim.isoformat()
 
-    resposta_banco = banco.buscar_periodo(id_bacia, inicio_formatado, fim_formatado)
+    try:
+        resposta_banco = banco.buscar_periodo(id_bacia, inicio_formatado, fim_formatado)
+    except sqlite3.OperationalError:
+        raise HTTPException(
+            status_code=503, detail="é necessario rodar 'python -m ingestao' antes"
+        )
+
     periodo = []
     for data, qtd_chuva in resposta_banco:
         periodo.append({"data": data, "chuva_mm": qtd_chuva})
@@ -62,3 +69,7 @@ def mostrar_anomalia_mensal(id_bacia, mes):
         return anomalia.calcular_anomalia_mensal(id_bacia, mes)
     except ValueError as erro:
         raise HTTPException(status_code=404, detail=str(erro))
+    except sqlite3.OperationalError:
+        raise HTTPException(
+            status_code=503, detail="é necessario rodar 'python -m ingestao' antes"
+        )
