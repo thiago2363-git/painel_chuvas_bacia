@@ -53,7 +53,7 @@ def test_main_bacia_com_falha(tmp_path, monkeypatch):
     ingestao.main()
 
     for bacia in bacias.BACIAS:
-        if bacia["id"]  == "grande":
+        if bacia["id"] == bacias.BACIAS[0]["id"]:
             assert banco.contar_dias_chuva(bacia["id"], "2026-12") == 0
         else:
             assert banco.contar_dias_chuva(bacia["id"], "2026-12") == 3

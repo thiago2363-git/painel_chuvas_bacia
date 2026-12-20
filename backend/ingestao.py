@@ -8,12 +8,6 @@ from pathlib import Path
 PASTA_BACKEND = Path(__file__).parent
 CAMINHO_INGESTAO_LOG = PASTA_BACKEND / "ingestao_log.log"
 
-logging.basicConfig(
-    filename=CAMINHO_INGESTAO_LOG,
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-)
-
 
 def buscar_chuva(latitude, longitude, data_inicio, data_final):
 
@@ -49,6 +43,13 @@ def calcular_data_inicio(ultima_data):
 
 
 def main():
+
+    logging.basicConfig(
+        filename=CAMINHO_INGESTAO_LOG,
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+    )
+
     banco.criar_tabela_chuva()
 
     ontem = date.today() - timedelta(days=1)
