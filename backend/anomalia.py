@@ -32,10 +32,22 @@ def calcular_anomalia_mensal(id_bacia, ano_mes):
     dias_mes = calendar.monthrange(int(ano_mes[:4]), int(ano_mes[5:]))[1]
     total_mes = banco.somar_chuva_mes(id_bacia, ano_mes)
 
-    for ano_mes_passados, qtd_chuva in banco.totais_do_mes_por_ano(
+    for (
+        ano_mes_passados,
+        total_chuva_mes_passado,
+        dias_salvos,
+    ) in banco.totais_do_mes_por_ano(
         id_bacia, ano_mes[5:], ANO_INICIO_CLIMATOLOGIA, ANO_FIM_CLIMATOLOGIA
     ):
-        total_dos_meses += qtd_chuva
+
+        dias_mes_passados = calendar.monthrange(
+            int(ano_mes_passados[:4]), int(ano_mes_passados[5:])
+        )[1]
+
+        if dias_salvos != dias_mes_passados:
+            continue
+
+        total_dos_meses += total_chuva_mes_passado
         cont_ano += 1
 
     if cont_ano == 0:
@@ -52,4 +64,5 @@ def calcular_anomalia_mensal(id_bacia, ano_mes):
         "dias_com_dados": cont_dias,
         "dias_no_mes": dias_mes,
         "completo": cont_dias == dias_mes,
+        "anos_climatologia": cont_ano,
     }

@@ -56,9 +56,10 @@ def totais_do_mes_por_ano(id_bacia, mes, ano_inicio, ano_fim):
         cur = db.cursor()
         cur.execute(
             """
-            SELECT strftime('%Y-%m', data) AS ano_mes, SUM(qtd_chuva)
-            FROM chuva
-            WHERE id_bacia = ? AND strftime('%m', data) = ? AND strftime('%Y', data) BETWEEN ? AND ?
+            SELECT strftime('%Y-%m', data) AS ano_mes, 
+            SUM(qtd_chuva), COUNT(qtd_chuva)
+            FROM chuva WHERE id_bacia = ? AND strftime('%m', data) = ? 
+            AND strftime('%Y', data) BETWEEN ? AND ?
             GROUP BY ano_mes
             ORDER BY ano_mes
             """,
