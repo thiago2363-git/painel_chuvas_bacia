@@ -38,10 +38,13 @@ def mostrar_chuva(id_bacia: str, inicio: date, fim: date):
 
     try:
         resposta_banco = banco.buscar_periodo(id_bacia, inicio_formatado, fim_formatado)
-    except sqlite3.OperationalError:
-        raise HTTPException(
-            status_code=503, detail="é necessario rodar 'python -m ingestao' antes"
-        )
+    except sqlite3.OperationalError as erro:
+        if "no such table" in str(erro):
+            raise HTTPException(
+                status_code=503, detail="é necessario rodar 'python -m ingestao' antes"
+            )
+        else:
+            raise
 
     periodo = []
     for data, qtd_chuva in resposta_banco:
@@ -69,7 +72,11 @@ def mostrar_anomalia_mensal(id_bacia, mes):
         return anomalia.calcular_anomalia_mensal(id_bacia, mes)
     except ValueError as erro:
         raise HTTPException(status_code=404, detail=str(erro))
-    except sqlite3.OperationalError:
-        raise HTTPException(
-            status_code=503, detail="é necessario rodar 'python -m ingestao' antes"
-        )
+    except sqlite3.OperationalError as erro:
+        if "no such table" in str(erro):
+            raise HTTPException(
+                status_code=503,
+                detail="é necessario rodar 'python -m ingestao' antes",
+            )
+        else:
+            raise
