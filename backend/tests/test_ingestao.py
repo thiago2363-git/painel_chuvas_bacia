@@ -67,3 +67,15 @@ def test_data_inicio_sem_dados_comeca_em_1991():
 def test_data_inicio_com_data_volta_7_dias():
     resultado = ingestao.calcular_data_inicio("2026-03-03")
     assert resultado == "2026-02-24"
+
+
+def test_main_rodando_duas_vezes_nao_duplica(tmp_path, monkeypatch):
+    caminho_teste = tmp_path / "teste_banco.db"
+    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+    monkeypatch.setattr(ingestao.requests, "get", get_falso)
+
+    ingestao.main()
+    ingestao.main()
+
+    for bacia in bacias.BACIAS:
+        assert banco.contar_dias_chuva(bacia["id"], "2026-12") == 3
