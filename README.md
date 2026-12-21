@@ -17,7 +17,14 @@ Requisitos: Git, Python 3.11 ou versões mais recentes.
 
    ```powershell
    python -m venv venv
+   ```
+   No Windows:
+   ```powershell
    .\venv\Scripts\Activate.ps1
+   ```
+   No Linux/Mac:
+   ```bash
+   source venv/bin/activate
    ```
 
 3. Instale as dependências:
@@ -53,7 +60,7 @@ uvicorn api:app --reload
 
 http://127.0.0.1:8000/docs
 
-* O terminal fica ocupado enquanto a API está ligada, para encerrar apertar ctrl + c
+* O terminal fica ocupado enquanto a API está ligada. Para encerrar, apertar Ctrl + C
 
 ### Testes
 
@@ -67,34 +74,49 @@ python -m pytest
 ## Decisões
 
 ### Climatologia zero
-- Quando a média histórica do mês for 0mm (mês que nunca choveu durante 30 anos).
+- Quando a média histórica do mês for 0 mm (mês que nunca choveu durante 30 anos).
 - A conta é feita, mas o percentual_mlt retorna None.
-- Decidi retornar None porque não dá para dividir por 0, e retornar 0 seria errado pois o usuário poderia interpretar "esse mês choveu 0% do normal", o percentual não deve ter valor quando não há como calcular.
+- Decidi retornar None porque não dá para dividir por 0, e retornar 0 seria errado, pois o usuário poderia interpretar "esse mês choveu 0% do normal". O percentual não deve ter valor quando não há como calcular.
 
 ### Mês incompleto
 - Para o mês atual e meses em que estejam faltando dias no banco de dados.
-- Devolve o cálculo normal mais a quantidade de dias (do mês) em que o banco recebeu os dados (`dias_com_dados`), quantos dias tem (ou terão) esse mês (`dias_no_mes`) e também devolve um bool se o mês está completo (`completo`).
-- Decidi adicionar esses três dados para informar a quem chamou a situação do mês. Se no mês atual que ainda não fechou eu trato ele como um mês completo os dados que vão aparecer serão enganosos até o mês fechar.
+- Devolve o cálculo normal mais a quantidade de dias (do mês) em que o banco recebeu os dados (`dias_com_dados`), quantos dias tem (ou terá) esse mês (`dias_no_mes`) e também devolve um bool se o mês está completo (`completo`).
+- Decidi adicionar esses três dados para informar a quem chamou a situação do mês. Se no mês atual que ainda não fechou eu trato ele como um mês completo, os dados que vão aparecer serão enganosos até o mês fechar.
 
 ### Mês sem dados
 - Quando é solicitado um mês sem nenhum dia salvo no banco de dados (antes de 1991 ou no futuro).
 - Dispara um erro informando a API e a API responde com o erro 404.
-- Decidi retornar uma mensagem de erro porque não há como calcular o restante dos dados sem o dado principal. Se retornasse 0 o calculo seria basicamente os dados da climatologia, o que resultaria em 0% no percentual_mlt indicando seca total para um mês. Retorna o erro 404 e não o 422 porque o pedido está certo, só não existe o dado.
+- Decidi retornar uma mensagem de erro porque não há como calcular o restante dos dados sem o dado principal. Se retornasse 0, o cálculo seria basicamente os dados da climatologia, o que resultaria em 0% no percentual_mlt, indicando seca total para um mês. Retorna o erro 404 e não o 422 porque o pedido está certo, só não existe o dado.
 
 ### Bacia inexistente
-- Quando é solicitado uma bacia que não está cadastrada na lista bacias em backend/bacias.py.
+- Quando é solicitada uma bacia que não está cadastrada na lista bacias em backend/bacias.py.
 - Dispara um erro 404 informando para quem chamou junto com uma mensagem.
-- A lista retornaria vazia e não o erro 404, coloquei o erro para informar quem chamou que existe algo de errado.
+- A lista retornaria vazia e não o erro 404. Coloquei o erro para informar quem chamou que existe algo de errado.
 
 ### Data em formato errado
-- Quando é solicitado uma informação e passado uma data com formato inválido.
+- Quando é solicitada uma informação e passada uma data com formato inválido.
 - Dispara um erro 422 e uma mensagem informando quem chamou.
-- O banco compara as datas como texto, se alguém digitasse 2026-10-1 a 2026-10-5 sem o zero, devolvia 22 dias errados sem aviso nenhum. O formato certo é AAAA-MM-DD quando é para chuva e AAAA-MM para anomalia.
+- O banco compara as datas como texto: se alguém digitasse 2026-10-1 a 2026-10-5 sem o zero, devolvia 22 dias errados sem aviso nenhum. O formato certo é AAAA-MM-DD quando é para chuva e AAAA-MM para anomalia. Também dispara para anomalia se alguém digitasse 2026-1, por exemplo, porque, sem a checagem, chegava no banco e voltava 404 "sem histórico", que enganava sobre o motivo.
 
 ### Período invertido
-- Quando é solicitado uma informação e passado a data invertida (inicio: 2026-12-10 / fim: 2026-12-01).
+- Quando é solicitada uma informação e passada a data invertida (inicio: 2026-12-10 / fim: 2026-12-01).
 - Dispara um erro 422 e uma mensagem informando quem chamou.
-- Retorna um erro ao invés de corrigir automaticamente pois estaria mascarando um bug no painel.
+- Retorna um erro ao invés de corrigir automaticamente, pois estaria mascarando um bug no painel.
+
+### Climatologia com anos incompletos (1991-2020)
+- Quando algum dos 30 anos (1991-2020) tem o mês pedido com dias faltando.
+- O ano com mês faltando fica de fora da média e a resposta informa quantos anos entraram na conta (anos_climatologia).
+- Incluir esse ano com mês faltando na média puxaria a média para baixo, dando uma falsa informação, e se eu recusasse a requisição, eu estaria recusando 29 anos bons por causa de 1 ano.
+
+### API sem a ingestão
+- Quando a API é ligada antes de rodar a ingestão.
+- Dispara um erro 503 e uma mensagem pedindo para rodar python -m ingestao.
+- Dispara um erro ao invés de criar uma tabela vazia, porque criando uma tabela vazia mascara um erro e quem rodar vai pensar que o projeto não está puxando os dados certos.
+
+### Dia vazio não apaga
+- Quando a Open-Meteo devolve um dia sem valor.
+- O banco mantém o valor que já tinha.
+- Mantém o valor ao invés de substituir pelo novo valor, porque trocaria, por exemplo, 5 por None: um dia que tinha um valor medido viraria "sem dado", e o banco perderia uma informação boa por causa de uma falha ou de uma resposta incompleta da Open-Meteo.
 
 ## Possíveis Melhorias
 - Para o mês atual (ou incompleto), calcular a média referente ao total de dias com dados no banco com a climatologia do mesmo prazo de dias do mês atual (ex.: 1 a 7 de dezembro de 2026 contra a média de 1 a 7 de dezembro de 1991 a 2020).
