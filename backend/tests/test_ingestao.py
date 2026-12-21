@@ -30,9 +30,7 @@ def test_buscar_chuva(monkeypatch):
     ]
 
 
-def test_main_salva_bacias(tmp_path, monkeypatch):
-    caminho_teste = tmp_path / "teste_banco.db"
-    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+def test_main_salva_bacias(banco_teste, monkeypatch):
     monkeypatch.setattr(ingestao.requests, "get", get_falso)
 
     ingestao.main()
@@ -46,9 +44,7 @@ def get_falso_com_falha(url, params=None, timeout=30):
     return RespostaFalsa()
 
 
-def test_main_bacia_com_falha(tmp_path, monkeypatch):
-    caminho_teste = tmp_path / "teste_banco.db"
-    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+def test_main_bacia_com_falha(banco_teste, monkeypatch):
     monkeypatch.setattr(ingestao.requests, "get", get_falso_com_falha)
 
     ingestao.main()
@@ -70,9 +66,7 @@ def test_data_inicio_com_data_volta_7_dias():
     assert resultado == "2026-02-24"
 
 
-def test_main_rodando_duas_vezes_nao_duplica(tmp_path, monkeypatch):
-    caminho_teste = tmp_path / "teste_banco.db"
-    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+def test_main_rodando_duas_vezes_nao_duplica(banco_teste, monkeypatch):
     monkeypatch.setattr(ingestao.requests, "get", get_falso)
 
     ingestao.main()

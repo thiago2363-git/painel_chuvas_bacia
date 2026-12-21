@@ -30,12 +30,7 @@ def test_anomalia_data_invalida_da_422():
     assert resposta.status_code == 422
 
 
-def test_anomalia_mes_sem_dados_da_404(tmp_path, monkeypatch):
-    caminho_teste = tmp_path / "teste_banco.db"
-    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
-
-    banco.criar_tabela_chuva()
-
+def test_anomalia_mes_sem_dados_da_404(banco_teste):
     mes_completo = []
     for dia in range(1, 32):
         data = f"2000-10-{dia:02d}"
@@ -69,12 +64,7 @@ def test_anomalia_sem_tabela_da_503(tmp_path, monkeypatch):
     assert resposta.status_code == 503
 
 
-def test_chuva_periodo_valido_da_200(tmp_path, monkeypatch):
-    caminho_teste = tmp_path / "teste_banco.db"
-    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
-
-    banco.criar_tabela_chuva()
-
+def test_chuva_periodo_valido_da_200(banco_teste):
     dias = [
         ("2000-10-10", 5.0),
         ("2000-10-11", 10.0),

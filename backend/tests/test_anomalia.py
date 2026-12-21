@@ -25,9 +25,7 @@ def test_mes_sem_dados():
         anomalia.calcular_anomalia(None, 10)
 
 
-def test_climatologia_pula_ano_incompleto(tmp_path, monkeypatch):
-    caminho_teste = tmp_path / "teste_banco.db"
-    monkeypatch.setattr(banco, "CAMINHO_BANCO", caminho_teste)
+def test_climatologia_pula_ano_incompleto(banco_teste):
 
     mes_completo_passado = []
     mes_completo_atual = []
@@ -41,7 +39,6 @@ def test_climatologia_pula_ano_incompleto(tmp_path, monkeypatch):
 
     mes_incompleto_passado = [("2001-01-01", 20.0), ("2001-01-02", 20.0)]
 
-    banco.criar_tabela_chuva()
     banco.salvar_chuva("grande", mes_completo_atual)
     banco.salvar_chuva("grande", mes_completo_passado)
     banco.salvar_chuva("grande", mes_incompleto_passado)
