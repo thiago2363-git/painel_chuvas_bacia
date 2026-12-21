@@ -36,12 +36,16 @@ def test_anomalia_mes_sem_dados_da_404(tmp_path, monkeypatch):
 
     banco.criar_tabela_chuva()
 
-    dia = [("2000-10-10", 10.0)]
+    mes_completo = []
+    for dia in range(1, 32):
+        data = f"2000-10-{dia:02d}"
+        mes_completo.append((data, 10.0))
 
-    banco.salvar_chuva("grande", dia)
+    banco.salvar_chuva("grande", mes_completo)
 
     resposta = cliente.get("/bacias/grande/anomalia?mes=1985-10")
     assert resposta.status_code == 404
+    assert resposta.json()["detail"] == "mes sem dados"
 
 
 def test_anomalia_mes_sem_zero_da_422():
