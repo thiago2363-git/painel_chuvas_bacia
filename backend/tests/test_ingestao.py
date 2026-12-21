@@ -57,3 +57,13 @@ def test_main_bacia_com_falha(tmp_path, monkeypatch):
             assert banco.contar_dias_chuva(bacia["id"], "2026-12") == 0
         else:
             assert banco.contar_dias_chuva(bacia["id"], "2026-12") == 3
+
+
+def test_data_inicio_sem_dados_comeca_em_1991():
+    resultado = ingestao.calcular_data_inicio(None)
+    assert resultado == "1991-01-01"
+
+
+def test_data_inicio_com_data_volta_7_dias():
+    resultado = ingestao.calcular_data_inicio("2026-03-03")
+    assert resultado == "2026-02-24"
