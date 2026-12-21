@@ -1,6 +1,7 @@
 import ingestao
 import banco
 import bacias
+import pytest
 
 
 class RespostaFalsa:
@@ -79,3 +80,26 @@ def test_main_rodando_duas_vezes_nao_duplica(tmp_path, monkeypatch):
 
     for bacia in bacias.BACIAS:
         assert banco.contar_dias_chuva(bacia["id"], "2026-12") == 3
+
+
+class RespostaFalsaTamanhoDiferente:
+    def json(self):
+        return {
+            "daily": {
+                "time": ["2026-12-01", "2026-12-02", "2026-12-03"],
+                "precipitation_sum": [0.4, 6.8],
+            }
+        }
+
+    def raise_for_status(self):
+        pass
+
+
+def get_falso_tamanho_diferente(url, params=None, timeout=30):
+    return RespostaFalsaTamanhoDiferente()
+
+
+def test_buscar_chuva_listas_de_tamanho_diferente_da_erro(monkeypatch):
+    monkeypatch.setattr(ingestao.requests, "get", get_falso_tamanho_diferente)
+    with pytest.raises(ValueError):
+        ingestao.buscar_chuva(-20.0, -45.0, "2026-12-01", "2026-12-03")

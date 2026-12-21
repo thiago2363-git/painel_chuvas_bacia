@@ -28,7 +28,7 @@ def buscar_chuva(latitude, longitude, data_inicio, data_final):
 
     datas = resposta["daily"]["time"]
     chuva = resposta["daily"]["precipitation_sum"]
-    return list(zip(datas, chuva))
+    return list(zip(datas, chuva, strict=True))
 
 
 def calcular_data_inicio(ultima_data):
