@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - dados_chuva:/app/backend/dados
+
+volumes:
+  dados_chuva:
