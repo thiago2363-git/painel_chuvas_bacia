@@ -81,3 +81,12 @@ def test_chuva_periodo_valido_da_200(banco_teste):
         {"data": "2000-10-11", "chuva_mm": 10.0},
         {"data": "2000-10-12", "chuva_mm": 15.0},
     ]
+
+
+def test_cors_funcionando():
+    resposta = cliente.get(
+        "/bacias",
+        headers={"Origin": "http://localhost:5173"},
+    )
+
+    assert resposta.headers["access-control-allow-origin"] == "http://localhost:5173"

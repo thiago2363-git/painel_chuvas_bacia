@@ -3,9 +3,15 @@ import anomalia
 import sqlite3
 from bacias import BACIAS
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from datetime import date, datetime
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["GET"],
+)
 
 
 def verificar_bacia_existente(id_bacia):
