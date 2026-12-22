@@ -2,7 +2,9 @@ import sqlite3
 from pathlib import Path
 
 PASTA_BACKEND = Path(__file__).parent
-CAMINHO_BANCO = PASTA_BACKEND / "chuva.db"
+PASTA_DADOS = PASTA_BACKEND / "dados"
+PASTA_DADOS.mkdir(exist_ok=True)
+CAMINHO_BANCO = PASTA_DADOS / "chuva.db"
 
 
 def criar_tabela_chuva():

@@ -3,10 +3,8 @@ import banco
 import logging
 import bacias
 from datetime import date, timedelta
-from pathlib import Path
 
-PASTA_BACKEND = Path(__file__).parent
-CAMINHO_INGESTAO_LOG = PASTA_BACKEND / "ingestao_log.log"
+CAMINHO_INGESTAO_LOG = banco.PASTA_DADOS / "ingestao_log.log"
 
 
 def buscar_chuva(latitude, longitude, data_inicio, data_final):
