@@ -35,7 +35,7 @@ Requisitos: Git, Python 3.11 ou versões mais recentes.
 
 ### Importar os dados de chuva
 
-Baixa os dados de chuva das bacias do site Open-Meteo e salva no banco `chuva.db`, dentro da pasta `backend`.
+Baixa os dados de chuva das bacias do site Open-Meteo e salva no banco `chuva.db`, dentro da pasta `backend/dados`.
 
 ```powershell
 cd backend
@@ -44,7 +44,7 @@ python -m ingestao
 
 A primeira execução baixa o histórico completo e pode levar alguns segundos.
 Nas seguintes, baixa só os dias novos e atualiza os últimos 8 dias (os dias mais recentes são provisórios e podem ser corrigidos), conforme o site da Open-Meteo atualiza.
-Os erros, sucessos e o período de cada bacia ficam registrados em `backend/ingestao_log.log`.
+Os erros, sucessos e o período de cada bacia ficam registrados em `backend/dados/ingestao_log.log`.
 
 ### Rodar API
 
