@@ -6,5 +6,11 @@ services:
     volumes:
       - dados_chuva:/app/backend/dados
 
+  ingestao:
+    build: .
+    command: ["python", "-m", "ingestao"]
+    volumes:
+      - dados_chuva:/app/backend/dados
+
 volumes:
   dados_chuva:
