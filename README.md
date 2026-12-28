@@ -143,5 +143,25 @@ python -m pytest
 - O banco mantém o valor que já tinha.
 - Mantém o valor ao invés de substituir pelo novo valor, porque trocaria, por exemplo, 5 por None: um dia que tinha um valor medido viraria "sem dado", e o banco perderia uma informação boa por causa de uma falha ou de uma resposta incompleta da Open-Meteo.
 
+### Ingestão no compose
+- Quem ligasse o projeto pela primeira vez teria que executar ingestão à parte
+- A ingestão roda junto com a API no docker.
+- Se a ingestão não rodasse junto com a API no Docker, daria erro 503 e o usuário teria que rodar primeiro a ingestão à parte. E mesmo assim não fica pesado rodar as duas juntas porque a partir da segunda execução, ingestão vai baixar somente os últimos 8 dias.
+
+### Dados fora do container
+- Quando o docker compose down apaga o container.
+- Os dados do banco e do log são armazenados em `backend/dados`, que fica em um volume do Docker, e não são apagados quando o container é apagado.
+- Os dados se mantêm porque o container pode ser apagado a qualquer momento, e fazendo isso evita ter que baixar os dados de 36 anos a cada novo container.
+
+### CORS
+- O painel vai rodar em localhost:5173 e a API em localhost:8000.
+- Adicionei na API uma autorização para o endereço do painel e só para GET.
+- Para o navegador, porta diferente é outro site, ele não deixa ler dados de outro site sem autorização, então adicionei uma autorização para que o painel consiga ler os dados da API.
+
+### Horário do Brasil na Ingestão
+- Quando a ingestão roda no Docker depois das 21h, porque o relógio do container está 3 horas à frente do Brasil e lá já é o dia seguinte.
+- Adicionei no compose a configuração TZ: America/Sao_Paulo, que coloca o container de ingestão no horário do Brasil.
+- Sem isso, o "ontem" do container seria o nosso hoje, e ela baixaria um dia que ainda não terminou.
+  
 ## Possíveis Melhorias
 - Para o mês atual (ou incompleto), calcular a média referente ao total de dias com dados no banco com a climatologia do mesmo prazo de dias do mês atual (ex.: 1 a 7 de dezembro de 2026 contra a média de 1 a 7 de dezembro de 1991 a 2020).
