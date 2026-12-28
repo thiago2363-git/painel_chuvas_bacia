@@ -20,3 +20,34 @@ export function escolherCor(percentual) {
         return "vermelho"
     }
 }
+
+export function mesAtual() {
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+    return `${ano}-${mes}`;
+}
+
+export const MESES = [
+    { numero: "01", nome: "Janeiro" },
+    { numero: "02", nome: "Fevereiro" },
+    { numero: "03", nome: "Março" },
+    { numero: "04", nome: "Abril" },
+    { numero: "05", nome: "Maio" },
+    { numero: "06", nome: "Junho" },
+    { numero: "07", nome: "Julho" },
+    { numero: "08", nome: "Agosto" },
+    { numero: "09", nome: "Setembro" },
+    { numero: "10", nome: "Outubro" },
+    { numero: "11", nome: "Novembro" },
+    { numero: "12", nome: "Dezembro" },
+];
+
+export function anosDisponiveis() {
+    const anoAtual = new Date().getFullYear();
+    const anos = [];
+    for (let ano = anoAtual; ano >= 1991; ano--) {
+        anos.push(String(ano));
+    }
+    return anos;
+}
