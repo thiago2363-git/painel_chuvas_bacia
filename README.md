@@ -15,7 +15,8 @@ Requisitos: Git, Docker.
    ```powershell
    docker compose up --build 
    ```
-   A ingestão baixa os dados e para de rodar mostrando a mensagem "exited with code 0", e isso é normal e a API continuará ligada.
+   A ingestão baixa os dados e para de rodar mostrando a mensagem "exited with code 0", e isso é normal e só depois a API liga.
+   * É necessário aguardar alguns segundos antes de abrir o endereço.
 
 * Endereço do navegador para visualizar e testar rotas:
 
@@ -145,8 +146,8 @@ python -m pytest
 
 ### Ingestão no compose
 - Quem ligasse o projeto pela primeira vez teria que executar ingestão à parte
-- A ingestão roda junto com a API no docker.
-- Se a ingestão não rodasse junto com a API no Docker, daria erro 503 e o usuário teria que rodar primeiro a ingestão à parte. E mesmo assim não fica pesado rodar as duas juntas porque a partir da segunda execução, ingestão vai baixar somente os últimos 8 dias.
+- A ingestão roda primeiro, e a API liga quando ela termina.
+- Se a ingestão não rodasse no Docker, a API daria erro 503 e o usuário teria que rodar a ingestão à parte. E mesmo assim não fica pesado rodar a ingestão toda vez, porque a partir da segunda execução ela vai baixar somente os últimos 8 dias. A ingestão roda antes da API porque, se as duas ligassem ao mesmo tempo, quem abrisse nos primeiros segundos veria erro, com os dados ainda baixando.
 
 ### Dados fora do container
 - Quando o docker compose down apaga o container.
