@@ -3,7 +3,32 @@ Projeto para comparar a chuva observada com o histórico da climatologia da baci
 
 ## Como rodar
 
-### Instalação
+### Com Docker
+Requisitos: Git, Docker.
+
+1. Baixe o projeto e entre na pasta:
+   ```powershell
+   git clone https://github.com/thiago2363-git/painel_chuvas_bacia.git
+   cd painel_chuvas_bacia
+   ```
+2. Com o Docker Desktop aberto, executar o comando:
+   ```powershell
+   docker compose up --build 
+   ```
+   A ingestão baixa os dados e para de rodar mostrando a mensagem "exited with code 0", e isso é normal e a API continuará ligada.
+
+* Endereço do navegador para visualizar e testar rotas:
+
+http://127.0.0.1:8000/docs
+
+Para desligar o docker apertar ctrl + c e usar o comando:
+   ```powershell
+   docker compose down
+   ```
+* Os dados baixados continuam salvos para a próxima vez.
+* Com o Docker, os passos abaixo não são necessários.
+  
+### Sem Docker
 Requisitos: Git, Python 3.11 ou versões mais recentes.
 
 1. Baixe o projeto e entre na pasta:
