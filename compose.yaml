@@ -8,6 +8,8 @@ services:
 
   ingestao:
     build: .
+    environment:
+      TZ: America/Sao_Paulo
     command: ["python", "-m", "ingestao"]
     volumes:
       - dados_chuva:/app/backend/dados
