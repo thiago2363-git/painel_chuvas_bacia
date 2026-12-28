@@ -5,6 +5,9 @@ services:
       - "8000:8000"
     volumes:
       - dados_chuva:/app/backend/dados
+    depends_on:
+      ingestao:
+        condition: service_completed_successfully
 
   ingestao:
     build: .
