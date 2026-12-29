@@ -30,8 +30,12 @@
 />
 
 <div class="seletor">
-    <span>Escolha o mês:</span>
-    <button class="campo" onclick={abrir} aria-expanded={aberto}>
+    <button
+        class="campo"
+        title="Escolher o mês"
+        onclick={abrir}
+        aria-expanded={aberto}
+    >
         {nomeDoMes} de {mes.slice(0, 4)} ▾
     </button>
 
@@ -71,7 +75,6 @@
         color: #0d2b52;
     }
 
-    span,
     label {
         font-weight: bold;
     }
@@ -93,7 +96,6 @@
         border-color: #0d2b52;
     }
 
-    .campo,
     select {
         margin-left: 8px;
     }

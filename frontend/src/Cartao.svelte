@@ -1,8 +1,9 @@
 <script>
     import { buscar } from "./api.js";
+    import Grafico from "./Grafico.svelte";
     import { MESES, escolherCor } from "./regras.js";
 
-    let { bacia, mes } = $props();
+    let { bacia, mes, aberto, aoClicar } = $props();
 
     let nomeDoMes = $derived(
         MESES[Number(mes.slice(5)) - 1].nome.toLowerCase(),
@@ -20,40 +21,55 @@
         <p>Carregando...</p>
     </article>
 {:then dados}
-    <article class={escolherCor(dados.percentual_mlt)}>
-        <h2>Reservatório: {bacia.reservatorio}</h2>
-        <p>Bacia: {bacia.nome}</p>
+    <article class={[escolherCor(dados.percentual_mlt), aberto && "aberto"]}>
+        <div>
+            <h2>Reservatório: {bacia.reservatorio}</h2>
+            <p>Bacia: {bacia.nome}</p>
 
-        {#if dados.percentual_mlt === null}
-            <p class="percentual">Sem média histórica para comparar</p>
-        {:else}
-            <p class="percentual">{formatar(dados.percentual_mlt)}%</p>
-            <p>da média histórica de {nomeDoMes}</p>
-        {/if}
+            {#if dados.percentual_mlt === null}
+                <p class="percentual">Sem média histórica para comparar</p>
+            {:else}
+                <p class="percentual">{formatar(dados.percentual_mlt)}%</p>
+                <p>da média histórica de {nomeDoMes}</p>
+            {/if}
 
-        <div class="dados">
-            <p>
-                <span>Chuva em {nomeDoMes} de {mes.slice(0, 4)}</span>
-                <strong>{formatar(dados.total_mm)} mm</strong>
-            </p>
-            <p>
-                <span>Média histórica (1991 a 2020)</span>
-                <strong>{formatar(dados.climatologia_mm)} mm</strong>
-            </p>
-            <p>
-                <span>Diferença</span>
-                <strong>
-                    {dados.anomalia_mm > 0 ? "+" : ""}{formatar(
-                        dados.anomalia_mm,
-                    )} mm
-                </strong>
-            </p>
+            <div class="dados">
+                <p>
+                    <span>Chuva em {nomeDoMes} de {mes.slice(0, 4)}</span>
+                    <strong>{formatar(dados.total_mm)} mm</strong>
+                </p>
+                <p>
+                    <span>Média histórica (1991 a 2020)</span>
+                    <strong>{formatar(dados.climatologia_mm)} mm</strong>
+                </p>
+                <p>
+                    <span>Diferença</span>
+                    <strong>
+                        {dados.anomalia_mm > 0 ? "+" : ""}{formatar(
+                            dados.anomalia_mm,
+                        )} mm
+                    </strong>
+                </p>
+            </div>
+
+            {#if !dados.completo}
+                <p class="aviso">
+                    Mês incompleto: {dados.dias_com_dados} de {dados.dias_no_mes}
+                    dias
+                </p>
+            {/if}
+
+            <button
+                class={aberto && "escondido"}
+                onclick={aoClicar}
+                aria-expanded={aberto}
+            >
+                {aberto ? "Fechar o gráfico" : "Ver os últimos 60 dias"}
+            </button>
         </div>
 
-        {#if !dados.completo}
-            <p class="aviso">
-                Mês incompleto: {dados.dias_com_dados} de {dados.dias_no_mes} dias
-            </p>
+        {#if aberto}
+            <Grafico {bacia} />
         {/if}
     </article>
 {:catch erro}
@@ -65,6 +81,7 @@
 
 <style>
     article {
+        position: relative;
         background: white;
         border-top: 8px solid var(--cor);
         border-radius: 8px;
@@ -112,12 +129,63 @@
         font-style: italic;
     }
 
+    button {
+        margin-top: 12px;
+        padding: 10px 14px;
+        border: 1px solid #0d2b52;
+        border-radius: 8px;
+        background: #0d2b52;
+        color: white;
+        font: inherit;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button::after {
+        position: absolute;
+        inset: 0;
+        content: "";
+    }
+
+    article:hover button {
+        background: #1d4a86;
+    }
+
+    .escondido {
+        margin: 0;
+        padding: 0;
+        border: none;
+        font-size: 0;
+    }
+
+    .aberto {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 32px;
+    }
+
+    .aberto .dados p {
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    @media (max-width: 900px) {
+        .aberto {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .aberto .dados p {
+            flex-direction: row;
+        }
+    }
+
     .azul {
         --cor: #1565c0;
     }
 
     .laranja {
-        --cor: #c75b00;
+        --cor: #dd7800;
     }
 
     .vermelho {

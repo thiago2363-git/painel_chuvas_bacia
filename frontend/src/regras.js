@@ -51,3 +51,13 @@ export function anosDisponiveis() {
     }
     return anos;
 }
+
+/** @param {number} dias */
+export function dataDeDiasAtras(dias) {
+    const data = new Date();
+    data.setDate(data.getDate() - dias);
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, "0");
+    const dia = String(data.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+}

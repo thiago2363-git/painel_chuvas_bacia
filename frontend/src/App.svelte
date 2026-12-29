@@ -1,10 +1,32 @@
 <script>
+    import { tick } from "svelte";
     import { buscar } from "./api.js";
     import { ultimoMesFechado } from "./regras.js";
     import Cartao from "./Cartao.svelte";
     import SeletorMes from "./SeletorMes.svelte";
 
     let mes = $state(ultimoMesFechado());
+    let idAberto = $state("");
+
+    /** @param {string} id */
+    async function abrirOuFechar(id) {
+        if (idAberto === id) {
+            idAberto = "";
+        } else {
+            idAberto = id;
+        }
+        await tick();
+        document.getElementById(id)?.scrollIntoView({ block: "center" });
+    }
+
+    /** @param {string} id */
+    function deslizar(id) {
+        if (document.startViewTransition) {
+            document.startViewTransition(() => abrirOuFechar(id));
+        } else {
+            abrirOuFechar(id);
+        }
+    }
 </script>
 
 <main>
@@ -17,7 +39,18 @@
     {:then bacias}
         <div class="cartoes">
             {#each bacias as bacia}
-                <Cartao {bacia} {mes} />
+                <div
+                    id={bacia.id}
+                    class={["lugar", bacia.id === idAberto && "linha-inteira"]}
+                    style:view-transition-name="cartao-{bacia.id}"
+                >
+                    <Cartao
+                        {bacia}
+                        {mes}
+                        aberto={bacia.id === idAberto}
+                        aoClicar={() => deslizar(bacia.id)}
+                    />
+                </div>
             {/each}
         </div>
     {:catch erro}
@@ -27,6 +60,7 @@
 
 <style>
     h1 {
+        font-size: clamp(2rem, 5vw, 2.8rem);
         text-align: center;
         color: #0d2b52;
     }
@@ -41,6 +75,18 @@
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 24px;
+    }
+
+    .lugar {
+        display: grid;
+    }
+
+    .linha-inteira {
+        grid-column: 1 / -1;
+    }
+
+    .cartoes:has(.linha-inteira) {
+        margin-bottom: 30vh;
     }
 
     @media (max-width: 900px) {
