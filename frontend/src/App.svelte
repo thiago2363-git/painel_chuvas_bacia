@@ -54,7 +54,9 @@
             {/each}
         </div>
     {:catch erro}
-        <p>Não foi possível carregar os dados: {erro.message}</p>
+        <p class="erro">
+            Não foi possível carregar os dados: {erro.message}.
+        </p>
     {/await}
 </main>
 
@@ -69,6 +71,16 @@
         max-width: 1100px;
         margin: 0 auto;
         padding: 24px;
+    }
+
+    .erro {
+        padding: 24px;
+        border-top: 8px solid #c62828;
+        border-radius: 8px;
+        background: white;
+        font-size: 1.4rem;
+        font-weight: bold;
+        text-align: center;
     }
 
     .cartoes {
