@@ -30,9 +30,10 @@
 </script>
 
 <main>
-    <h1>Painel de chuvas nas bacias</h1>
-
-    <SeletorMes bind:mes />
+    <div class="topo">
+        <h1>Painel de chuvas nas bacias</h1>
+        <SeletorMes bind:mes />
+    </div>
 
     {#await buscar("/bacias")}
         <p>Carregando...</p>
@@ -61,8 +62,19 @@
 </main>
 
 <style>
+    .topo {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
     h1 {
-        font-size: clamp(2rem, 5vw, 2.8rem);
+        grid-row: 1;
+        grid-column: 2;
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 2.4rem);
         text-align: center;
         color: #0d2b52;
     }
@@ -102,11 +114,19 @@
     }
 
     @media (max-width: 900px) {
+        .topo {
+            display: block;
+        }
+
+        h1 {
+            margin-bottom: 24px;
+        }
+
         .cartoes {
             grid-template-columns: repeat(2, 1fr);
         }
     }
-
+    
     @media (max-width: 600px) {
         .cartoes {
             grid-template-columns: 1fr;

@@ -33,6 +33,13 @@
                 <p>da média histórica de {nomeDoMes}</p>
             {/if}
 
+            {#if !dados.completo}
+                <p class="aviso">
+                    Mês incompleto: {dados.dias_com_dados} de {dados.dias_no_mes}
+                    dias
+                </p>
+            {/if}
+
             <div class="dados">
                 <p>
                     <span>Chuva em {nomeDoMes} de {mes.slice(0, 4)}</span>
@@ -52,18 +59,7 @@
                 </p>
             </div>
 
-            {#if !dados.completo}
-                <p class="aviso">
-                    Mês incompleto: {dados.dias_com_dados} de {dados.dias_no_mes}
-                    dias
-                </p>
-            {/if}
-
-            <button
-                class={aberto && "escondido"}
-                onclick={aoClicar}
-                aria-expanded={aberto}
-            >
+            <button onclick={aoClicar} aria-expanded={aberto}>
                 {aberto ? "Fechar o gráfico" : "Ver os últimos 60 dias"}
             </button>
         </div>
@@ -124,9 +120,12 @@
     }
 
     .aviso {
-        margin-top: 8px;
-        font-size: 0.9rem;
-        font-style: italic;
+        width: fit-content;
+        margin-top: 12px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        background: #fff0c2;
+        font-weight: bold;
     }
 
     button {
@@ -149,13 +148,6 @@
 
     article:hover button {
         background: #1d4a86;
-    }
-
-    .escondido {
-        margin: 0;
-        padding: 0;
-        border: none;
-        font-size: 0;
     }
 
     .aberto {

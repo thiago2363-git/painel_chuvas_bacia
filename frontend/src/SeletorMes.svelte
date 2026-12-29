@@ -71,7 +71,6 @@
     .seletor {
         position: relative;
         font-size: 1.1rem;
-        margin-bottom: 24px;
         color: #0d2b52;
     }
 
@@ -101,6 +100,7 @@
     }
 
     .campo {
+        white-space: nowrap;
         border: 2px solid #0d2b52;
         font-weight: bold;
     }
