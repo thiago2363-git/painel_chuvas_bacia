@@ -40,6 +40,25 @@ export function descreverSituacao(percentual) {
     }
 }
 
+/** @param {number} numero */
+export function formatarNumero(numero) {
+    return numero.toLocaleString("pt-BR", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+    });
+}
+
+/** @param {string} data */
+export function formatarData(data) {
+    return `${data.slice(8)}/${data.slice(5, 7)}/${data.slice(0, 4)}`;
+}
+
+/** @param {string} mes */
+export function ultimoDiaDoMes(mes) {
+    const [ano, numero] = mes.split("-").map(Number);
+    return `${mes}-${new Date(ano, numero, 0).getDate()}`;
+}
+
 /** @param {number} maiorChuva */
 export function escolherPasso(maiorChuva) {
     for (const passo of [1, 2, 5, 10, 20, 50]) {
