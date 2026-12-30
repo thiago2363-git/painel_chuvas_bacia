@@ -1,9 +1,19 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="escuro">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Aplica a preferência antes de a página aparecer.
+      try {
+        if (localStorage.getItem("chuvas-tema") === "claro") {
+          document.documentElement.dataset.tema = "claro";
+        }
+      } catch {
+        // Sem acesso ao armazenamento, vale o tema padrão.
+      }
+    </script>
     <title>Painel de chuvas nas bacias</title>
   </head>
   <body>
