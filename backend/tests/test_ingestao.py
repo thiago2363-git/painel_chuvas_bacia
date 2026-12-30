@@ -97,3 +97,21 @@ def test_buscar_chuva_listas_de_tamanho_diferente_da_erro(monkeypatch):
     monkeypatch.setattr(ingestao.requests, "get", get_falso_tamanho_diferente)
     with pytest.raises(ValueError):
         ingestao.buscar_chuva(-20.0, -45.0, "2026-12-01", "2026-12-03")
+
+
+def get_falso_fora_do_ar(url, params=None, timeout=30):
+    raise Exception("Falha simulada")
+
+
+def test_main_todas_falham_sem_dados_da_erro(banco_teste, monkeypatch):
+    monkeypatch.setattr(ingestao.requests, "get", get_falso_fora_do_ar)
+
+    with pytest.raises(SystemExit):
+        ingestao.main()
+
+
+def test_main_todas_falham_com_dados_antigos_nao_da_erro(banco_teste, monkeypatch):
+    monkeypatch.setattr(ingestao.requests, "get", get_falso_fora_do_ar)
+
+    banco.salvar_chuva("grande", [("2026-12-01", 5.0)])
+    ingestao.main()

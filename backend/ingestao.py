@@ -2,6 +2,7 @@ import requests
 import banco
 import logging
 import bacias
+import sys
 from datetime import date, timedelta
 
 CAMINHO_INGESTAO_LOG = banco.PASTA_DADOS / "ingestao_log.log"
@@ -53,6 +54,8 @@ def main():
     ontem = date.today() - timedelta(days=1)
     fim = ontem.isoformat()
 
+    tem_bacia = False
+
     for bacia in bacias.BACIAS:
         try:
             ultima = banco.ultima_data_salva(bacia["id"])
@@ -70,6 +73,12 @@ def main():
 
         except Exception as erro:
             logging.error("falha na bacia %s - erro: %s", bacia["id"], erro)
+
+        if banco.ultima_data_salva(bacia["id"]) is not None:
+            tem_bacia = True
+
+    if not tem_bacia:
+        sys.exit("Nenhuma bacia com dados encontrada")
 
 
 if __name__ == "__main__":
