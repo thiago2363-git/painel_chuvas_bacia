@@ -1,6 +1,70 @@
+:root {
+    color-scheme: light;
+    font-size: clamp(15px, calc(10px + 0.4vw), 20px);
+    --fundo: #f2f5f9;
+    --cartao: #fff;
+    --topo: #17384f;
+    --texto: #132d48;
+    --texto-suave: #52667d;
+    --linha: #d9e2eb;
+    --azul: #1464aa;
+    --laranja: #dd7800;
+    --vermelho: #b23742;
+    --cinza: #677b90;
+    --barra: #578799;
+    --barra-destaque: #173e54;
+    --selecao: #214e70;
+    --hover: #e6eff8;
+    --terra: #f2f5f9;
+    --contorno: #93a7bb;
+    --aviso: #fff6e5;
+    --borda-aviso: #e3b566;
+    --calendario: #f5faff;
+    --tinta-calendario: #143451;
+    --calendario-hover: #d8eafb;
+    --borda-calendario: #bfd4e7;
+}
+
+:root[data-tema="escuro"] {
+    color-scheme: dark;
+    --fundo: #0b111b;
+    --cartao: #141f2e;
+    --topo: #101b2b;
+    --texto: #edf4ff;
+    --texto-suave: #acbdd2;
+    --linha: #29384b;
+    --azul: #78baff;
+    --laranja: #ffb45c;
+    --vermelho: #f7646b;
+    --cinza: #9caec4;
+    --barra: #669eba;
+    --barra-destaque: #a2e6ff;
+    --selecao: #7cbdff;
+    --hover: #1b3048;
+    --terra: #22354a;
+    --contorno: #557490;
+    --aviso: #362b1c;
+    --borda-aviso: #93692f;
+    --calendario: #1c4266;
+    --tinta-calendario: #f5faff;
+    --calendario-hover: #2b5984;
+    --borda-calendario: #467bae;
+}
+
 body {
     margin: 0;
     font-family: system-ui, sans-serif;
-    background: #f2f4f7;
-    color: #222222;
-  }
+    font-variant-numeric: tabular-nums;
+    background: var(--fundo);
+    color: var(--texto);
+}
+
+button:focus-visible, select:focus-visible {
+    outline: 3px solid var(--selecao);
+    outline-offset: 2px;
+}
+
+.azul { --cor: var(--azul); }
+.laranja { --cor: var(--laranja); }
+.vermelho { --cor: var(--vermelho); }
+.cinza { --cor: var(--cinza); }
