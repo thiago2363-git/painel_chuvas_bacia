@@ -21,10 +21,12 @@
     let erroDoMes = $state("");
     let mesCarregado = $state("");
     let atualizando = $derived(mesCarregado !== mes);
-
+    let ultimoPedidoDeMes = 0;
     let mostrarMes = $state(false);
     let periodo = $derived(mostrarMes ? mes : "recente");
     let periodoCarregado = $state("");
+    let ultimoPedidoDeChuva = 0;
+
     /** @type {Record<string, boolean>} */
     let falhaNaChuva = $state({});
 
@@ -52,27 +54,33 @@
 
     /**
      * @param {any[]} lista
-     * @param {string} pedido "recente" ou um mês, como "1992-11"
+     * @param {string} periodoPedido "recente" ou um mês, como "1992-11"
      */
-    async function carregarChuvas(lista, pedido) {
-        const recente = pedido === "recente";
-        const inicio = recente ? dataDeDiasAtras(70) : `${pedido}-01`;
-        const fim = recente ? dataDeDiasAtras(0) : ultimoDiaDoMes(pedido);
+    async function carregarChuvas(lista, periodoPedido) {
+        ultimoPedidoDeChuva += 1;
+        const numero = ultimoPedidoDeChuva;
+        const recente = periodoPedido === "recente";
+        const inicio = recente ? dataDeDiasAtras(70) : `${periodoPedido}-01`;
+        const fim = recente
+            ? dataDeDiasAtras(0)
+            : ultimoDiaDoMes(periodoPedido);
         const respostas = await Promise.allSettled(
             lista.map((bacia) =>
                 buscar(`/bacias/${bacia.id}/chuva?inicio=${inicio}&fim=${fim}`),
             ),
         );
-        if (pedido !== periodo) {
+        if (numero !== ultimoPedidoDeChuva) {
             return;
         }
         lista.forEach((bacia, posicao) => {
             const resposta = respostas[posicao];
             falhaNaChuva[bacia.id] = resposta.status === "rejected";
             chuvas[bacia.id] =
-                resposta.status === "fulfilled" ? resposta.value.slice(-60) : [];
+                resposta.status === "fulfilled"
+                    ? resposta.value.slice(-60)
+                    : [];
         });
-        periodoCarregado = pedido;
+        periodoCarregado = periodoPedido;
     }
 
     /**
@@ -80,6 +88,8 @@
      * @param {string} mesPedido
      */
     async function carregarAnomalias(lista, mesPedido) {
+        ultimoPedidoDeMes += 1;
+        const numero = ultimoPedidoDeMes;
         let motivo = "";
         const respostas = await Promise.all(
             lista.map(async (bacia) => {
@@ -93,8 +103,8 @@
                 }
             }),
         );
-        // Se o mês mudou durante a busca, esta resposta já não serve.
-        if (mesPedido !== mes) {
+        // Se já existe um pedido mais novo, esta resposta não serve mais.
+        if (numero !== ultimoPedidoDeMes) {
             return;
         }
         /** @type {Record<string, any>} */
@@ -159,7 +169,11 @@
     <div>
         <h1>Chuva nas bacias</h1>
         <p aria-live="polite">
-            {erro ? "Dados indisponíveis" : atualizando ? "Carregando o mês…" : resumirMes()}
+            {erro
+                ? "Dados indisponíveis"
+                : atualizando
+                  ? "Carregando o mês…"
+                  : resumirMes()}
         </p>
     </div>
     <SeletorMes bind:mes />
