@@ -21,6 +21,25 @@ export function escolherCor(percentual) {
     }
 }
 
+/** @param {number | null} percentual */
+export function descreverSituacao(percentual) {
+    if (percentual === null) {
+        return "Indisponível"
+    }
+    if (percentual === 100) {
+        return "Na média";
+    }
+    if (percentual > 100) {
+        return "Acima da média";
+    }
+    if (percentual >= 50) {
+        return "Abaixo da média";
+    }
+    else {
+        return "Muito abaixo da média"
+    }
+}
+
 /** @param {number} maiorChuva */
 export function escolherPasso(maiorChuva) {
     for (const passo of [1, 2, 5, 10, 20, 50]) {
