@@ -21,6 +21,16 @@ export function escolherCor(percentual) {
     }
 }
 
+/** @param {number} maiorChuva */
+export function escolherPasso(maiorChuva) {
+    for (const passo of [1, 2, 5, 10, 20, 50]) {
+        if (maiorChuva <= passo * 6) {
+            return passo;
+        }
+    }
+    return 100;
+}
+
 export function mesAtual() {
     const hoje = new Date();
     const ano = hoje.getFullYear();
@@ -61,3 +71,4 @@ export function dataDeDiasAtras(dias) {
     const dia = String(data.getDate()).padStart(2, "0");
     return `${ano}-${mes}-${dia}`;
 }
+
